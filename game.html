@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playing Game - AG Game Platform</title>
+    <style>
+        :root {
+            --bg-dark: #0b0e14;
+            --bg-card: #151a25;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #263044;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Top Game Header */
+        .game-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .balance-badge {
+            background: #0f172a;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* Game Frame Area */
+        .game-stage {
+            flex: 1;
+            width: 100%;
+            background: #000;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        /* Demo Placeholder Screen */
+        .demo-screen {
+            text-align: center;
+            padding: 32px 20px;
+            max-width: 460px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin: 16px;
+        }
+
+        .demo-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .demo-screen h2 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.4rem;
+        }
+
+        .demo-screen p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .demo-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .demo-result {
+            margin-top: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            min-height: 22px;
+        }
+
+        @media (max-width: 480px) {
+            .game-title { max-width: 110px; font-size: 0.9rem; }
+            .btn-hide-mobile { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="game-header">
+        <div class="header-left">
+            <a href="home.html" class="btn btn-outline">&larr; Lobby</a>
+            <span class="game-title" id="gameTitle">Loading Game...</span>
+        </div>
+
+        <div class="header-right">
+            <a href="wallet.html" class="balance-badge">৳ <span id="headerBalance">0.00</span></a>
+            <button type="button" class="btn btn-outline btn-hide-mobile" id="fullscreenBtn">Fullscreen</button>
+            <a href="home.html" class="btn btn-danger">Exit</a>
+        </div>
+    </header>
+
+    <main class="game-stage" id="gameStage">
+        <!-- আসল API URL থাকলে এই iframe চালু হবে -->
+        <iframe id="gameIframe" class="game-iframe" allowfullscreen></iframe>
+
+        <!-- ডেমো মোড (API না থাকা অবস্থায় টেস্ট করার জন্য) -->
+        <div class="demo-screen" id="demoScreen">
+            <div class="demo-icon">🎮</div>
+            <h2 id="demoGameName">AG Game Preview</h2>
+            <p>
+                Game ID: <strong id="demoGameId">-</strong><br>
+                Live API launch URL is not connected yet. You can test the demo spin below to see wallet balance updates.
+            </p>
+            <div class="demo-actions">
+                <button type="button" class="btn btn-primary" id="demoPlayBtn">Demo Bet (৳10)</button>
+                <a href="wallet.html" class="btn btn-outline">Add Balance</a>
+            </div>
+            <div class="demo-result" id="demoResult"></div>
+        </div>
+    </main>
+
+    <script>
+        function getBalance() {
+            return parseFloat(localStorage.getItem('user_balance') || '0.00');
+        }
+
+        function setBalance(val) {
+            const formatted = Math.max(0, val).toFixed(2);
+            localStorage.setItem('user_balance', formatted);
+            document.getElementById('headerBalance').textContent = formatted;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const gameId = params.get('id') || 'demo_01';
+            const gameName = params.get('name') || 'AG Slot Game';
+            const gameUrl = params.get('url'); // লাইভ API থেকে আসা launch URL
+
+            document.getElementById('gameTitle').textContent = gameName;
+            document.getElementById('demoGameName').textContent = gameName;
+            document.getElementById('demoGameId').textContent = gameId;
+            setBalance(getBalance());
+
+            // যদি URL প্যারামিটারে আসল গেম লিংক থাকে তাহলে iframe লোড করবে
+            if (gameUrl) {
+                document.getElementById('demoScreen').style.display = 'none';
+                const iframe = document.getElementById('gameIframe');
+                iframe.src = gameUrl;
+                iframe.style.display = 'block';
+            }
+
+            // ফুলস্ক্রিন বাটন
+            document.getElementById('fullscreenBtn').addEventListener('click', () => {
+                const stage = document.getElementById('gameStage');
+                if (!document.fullscreenElement) {
+                    stage.requestFullscreen?.();
+                } else {
+                    document.exitFullscreen?.();
+                }
+            });
+
+            // ডেমো বেট টেস্ট লজিক
+            document.getElementById('demoPlayBtn').addEventListener('click', () => {
+                const resultEl = document.getElementById('demoResult');
+                let balance = getBalance();
+
+                if (balance < 10) {
+                    resultEl.style.color = '#f87171';
+                    resultEl.textContent = 'Insufficient balance! Deposit at least ৳10 in Wallet.';
+                    return;
+                }
+
+                const win = Math.random() > 0.55;
+                if (win) {
+                    balance += 15;
+                    resultEl.style.color = '#34d399';
+                    resultEl.textContent = 'You Won +৳15.00! (Demo)';
+                } else {
+                    balance -= 10;
+                    resultEl.style.color = '#f87171';
+                    resultEl.textContent = 'Lost -৳10.00. Try again! (Demo)';
+                }
+                setBalance(balance);
+            });
+        });
+    </script>
+</body>
+</html>

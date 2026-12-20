@@ -3,23 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - AG Game Platform</title>
+    <title>AG Game Platform - User Panel</title>
     <style>
+        /* Global Theme & Reset */
         :root {
-            --bg-dark: #090d16;
-            --bg-sidebar: #111827;
-            --bg-card: #1f2937;
-            --bg-input: #0f172a;
+            --bg-dark: #0b0e14;
+            --bg-card: #151a25;
+            --bg-card-hover: #1e2536;
             --primary: #f59e0b;
             --primary-hover: #d97706;
-            --success: #10b981;
             --danger: #ef4444;
-            --info: #3b82f6;
+            --danger-hover: #dc2626;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border-color: #374151;
+            --border-color: #263044;
             --radius-sm: 6px;
-            --radius-md: 12px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         }
 
         * {
@@ -32,349 +33,312 @@
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-dark);
             color: var(--text-main);
+            line-height: 1.6;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 65px;
         }
 
         a { color: inherit; text-decoration: none; }
 
-        /* Login Screen */
-        .login-overlay {
-            position: fixed;
-            inset: 0;
-            background: var(--bg-dark);
+        /* Header & Navbar */
+        .navbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+        }
+
+        .logo span { color: var(--primary); }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--primary);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .nav-actions, .auth-buttons, .user-info {
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 2000;
+            gap: 10px;
         }
 
-        .login-card {
-            background: var(--bg-sidebar);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 32px 24px;
-            width: 100%;
-            max-width: 380px;
-        }
-
-        .login-card h2 {
+        .balance-badge {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid var(--primary);
             color: var(--primary);
-            text-align: center;
-            margin-bottom: 6px;
-        }
-
-        .login-card p {
-            color: var(--text-muted);
-            text-align: center;
-            font-size: 0.85rem;
-            margin-bottom: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 700;
             font-size: 0.95rem;
-            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
-        .form-control:focus { border-color: var(--primary); }
-
+        /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 16px;
+            padding: 8px 18px;
             border-radius: var(--radius-sm);
-            font-weight: 700;
-            font-size: 0.9rem;
+            font-weight: 600;
+            font-size: 0.95rem;
             cursor: pointer;
             border: none;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
         }
 
-        .btn-primary {
-            background: var(--primary);
-            color: #000;
-            width: 100%;
-        }
-        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+        .btn-lg { padding: 12px 28px; font-size: 1.05rem; }
 
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-            padding: 6px 12px;
-            font-size: 0.82rem;
-        }
+        .btn-primary { background-color: var(--primary); color: #000; }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
 
-        .error-msg {
-            color: #fca5a5;
-            font-size: 0.85rem;
-            margin-bottom: 12px;
-            text-align: center;
-            display: none;
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
         }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
-        /* Dashboard Layout */
-        .admin-layout {
-            display: none;
-            min-height: 100vh;
-        }
+        .btn-danger { background-color: var(--danger); color: #fff; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
 
-        .sidebar {
-            width: 230px;
-            background: var(--bg-sidebar);
-            border-right: 1px solid var(--border-color);
-            padding: 20px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .brand {
-            font-size: 1.35rem;
-            font-weight: 800;
-            padding: 0 10px 18px;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 10px;
-        }
-        .brand span { color: var(--primary); }
-
-        .side-link {
-            padding: 10px 12px;
-            border-radius: var(--radius-sm);
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: all 0.2s;
-        }
-
-        .side-link:hover, .side-link.active {
-            background: rgba(245, 158, 11, 0.14);
-            color: var(--primary);
-        }
-
-        .main-area {
+        /* Main Container & Hero */
+        .main-container {
             flex: 1;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 48px 24px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-banner h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .hero-banner p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 24px;
+            font-size: 1.05rem;
+        }
+
+        .hero-buttons {
             display: flex;
-            flex-direction: column;
-            min-width: 0;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
-        .topbar {
-            background: var(--bg-sidebar);
-            border-bottom: 1px solid var(--border-color);
-            padding: 14px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .content {
-            padding: 22px 20px;
-        }
-
-        .stats-grid {
+        /* Quick Access Cards */
+        .quick-access-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
         }
 
-        .stat-card {
-            background: var(--bg-card);
+        .quick-card {
+            background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
-            padding: 18px;
+            padding: 24px;
+            transition: all 0.2s ease;
         }
 
-        .stat-label {
+        .quick-card:hover {
+            background-color: var(--bg-card-hover);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .quick-card h3 { color: var(--primary); margin-bottom: 8px; }
+        .quick-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* Footer & Mobile Bottom Nav */
+        .footer {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 16px;
             color: var(--text-muted);
             font-size: 0.85rem;
-            margin-bottom: 6px;
+            margin-top: auto;
         }
 
-        .stat-value {
-            font-size: 1.7rem;
-            font-weight: 800;
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
         }
 
-        .stat-value.gold { color: var(--primary); }
-        .stat-value.green { color: var(--success); }
-        .stat-value.blue { color: var(--info); }
-
-        .panel-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 20px;
-        }
-
-        .panel-card h3 {
-            color: var(--primary);
-            margin-bottom: 12px;
-            font-size: 1.1rem;
-        }
-
-        .quick-links {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-        }
-
-        .q-btn {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            padding: 14px;
-            border-radius: var(--radius-sm);
+        .mobile-nav-item {
+            color: var(--text-muted);
+            font-size: 0.85rem;
             font-weight: 600;
-            font-size: 0.9rem;
-            text-align: center;
-            transition: border-color 0.2s;
+            padding: 4px 12px;
         }
-        .q-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .mobile-nav-item.active, .mobile-nav-item:hover { color: var(--primary); }
+
+        @media (min-width: 769px) {
+            body { padding-bottom: 0; }
+        }
 
         @media (max-width: 768px) {
-            .admin-layout { flex-direction: column; }
-            .sidebar {
-                width: 100%;
-                flex-direction: row;
-                overflow-x: auto;
-                padding: 10px;
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-            }
-            .brand { display: none; }
-            .side-link { white-space: nowrap; }
+            .nav-links { display: none; }
+            .mobile-bottom-nav { display: flex; }
+            .hero-banner h1 { font-size: 1.7rem; }
+            .footer { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Admin Login Overlay -->
-    <div class="login-overlay" id="loginOverlay">
-        <div class="login-card">
-            <h2>AG Admin Panel</h2>
-            <p>Demo Login: <strong>admin</strong> / <strong>123456</strong></p>
-            <div class="error-msg" id="loginError">Invalid username or password!</div>
-            <form id="adminLoginForm">
-                <div class="form-group">
-                    <label for="adminUser">Username</label>
-                    <input type="text" id="adminUser" class="form-control" value="admin" required>
-                </div>
-                <div class="form-group">
-                    <label for="adminPass">Password</label>
-                    <input type="password" id="adminPass" class="form-control" placeholder="123456" required>
-                </div>
-                <button type="submit" class="btn btn-primary">Login to Dashboard</button>
-            </form>
+    <!-- Header & Top Navigation -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <a href="index.html" class="logo">AG<span>Play</span></a>
         </div>
-    </div>
 
-    <!-- Admin Dashboard Layout -->
-    <div class="admin-layout" id="adminLayout">
-        <aside class="sidebar">
-            <div class="brand">AG<span>Admin</span></div>
-            <a href="index.html" class="side-link active">Dashboard</a>
-            <a href="users.html" class="side-link">Users</a>
-            <a href="deposits.html" class="side-link">Deposits</a>
-            <a href="games.html" class="side-link">Games</a>
-            <a href="../user-panel/index.html" class="side-link">View User Site</a>
-        </aside>
+        <nav class="nav-links" id="navLinks">
+            <a href="pages/home.html" class="nav-item active">Home</a>
+            <a href="pages/wallet.html" class="nav-item">Wallet</a>
+            <a href="pages/profile.html" class="nav-item">Profile</a>
+        </nav>
 
-        <div class="main-area">
-            <header class="topbar">
-                <strong>Dashboard Overview</strong>
-                <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
-            </header>
+        <div class="nav-actions">
+            <!-- লগইন করা না থাকলে দেখাবে -->
+            <div id="guestActions" class="auth-buttons">
+                <a href="auth/login.html" class="btn btn-outline btn-sm">Login</a>
+                <a href="auth/signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
 
-            <main class="content">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-label">Total Registered Users</div>
-                        <div class="stat-value blue" id="statUsers">128</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Pending Deposits</div>
-                        <div class="stat-value gold" id="statPending">0</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Total Approved Revenue</div>
-                        <div class="stat-value green" id="statRevenue">৳ 45,200</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Active Games</div>
-                        <div class="stat-value">12</div>
-                    </div>
-                </div>
-
-                <div class="panel-card">
-                    <h3>Quick Management</h3>
-                    <div class="quick-links">
-                        <a href="deposits.html" class="q-btn">Approve / Reject Deposits</a>
-                        <a href="users.html" class="q-btn">Manage Users & Balance</a>
-                        <a href="games.html" class="q-btn">Add / Edit Games</a>
-                    </div>
-                </div>
-            </main>
+            <!-- লগইন করা থাকলে দেখাবে -->
+            <div id="userActions" class="user-info" style="display: none;">
+                <a href="pages/wallet.html" class="balance-badge">
+                    <span>৳</span>
+                    <span id="headerBalance">0.00</span>
+                </a>
+                <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+            </div>
         </div>
-    </div>
+    </header>
 
+    <!-- Main Content Wrapper -->
+    <main class="main-container">
+        <section class="hero-banner">
+            <h1>Welcome to AG Game Platform</h1>
+            <p>Play top casino, slots, and live games with instant single-wallet balance.</p>
+            <div class="hero-buttons">
+                <a href="pages/home.html" class="btn btn-primary btn-lg">Enter Game Lobby</a>
+                <a href="pages/wallet.html" class="btn btn-outline btn-lg">Deposit Now</a>
+            </div>
+        </section>
+
+        <!-- Quick Access Cards -->
+        <section class="quick-access-grid">
+            <a href="pages/home.html" class="quick-card">
+                <h3>Game Lobby</h3>
+                <p>Browse categories & launch games</p>
+            </a>
+            <a href="pages/wallet.html" class="quick-card">
+                <h3>My Wallet</h3>
+                <p>Check balance, deposit & history</p>
+            </a>
+            <a href="pages/profile.html" class="quick-card">
+                <h3>My Profile</h3>
+                <p>View User ID & account details</p>
+            </a>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <a href="pages/home.html" class="mobile-nav-item active">Home</a>
+        <a href="pages/wallet.html" class="mobile-nav-item">Wallet</a>
+        <a href="pages/profile.html" class="mobile-nav-item">Profile</a>
+    </nav>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 AG Game Platform. All rights reserved.</p>
+    </footer>
+
+    <!-- Session & Header Logic -->
     <script>
-        function loadDashboardStats() {
-            // ইউজার প্যানেলের লোকালস্টোরেজ থেকে পেন্ডিং ডিপোজিট সংখ্যা দেখাবে
-            try {
-                const history = JSON.parse(localStorage.getItem('ag_deposit_history') || '[]');
-                const pendingCount = history.filter(item => item.status === 'Pending').length;
-                document.getElementById('statPending').textContent = pendingCount;
-            } catch {
-                document.getElementById('statPending').textContent = '0';
-            }
-        }
-
-        function showDashboard() {
-            document.getElementById('loginOverlay').style.display = 'none';
-            document.getElementById('adminLayout').style.display = 'flex';
-            loadDashboardStats();
-        }
-
         document.addEventListener('DOMContentLoaded', () => {
-            if (localStorage.getItem('ag_admin_logged_in') === 'true') {
-                showDashboard();
+            const token = localStorage.getItem('user_token');
+            const guestActions = document.getElementById('guestActions');
+            const userActions = document.getElementById('userActions');
+            const headerBalance = document.getElementById('headerBalance');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            if (token) {
+                guestActions.style.display = 'none';
+                userActions.style.display = 'flex';
+                const cachedBalance = localStorage.getItem('user_balance') || '0.00';
+                headerBalance.textContent = parseFloat(cachedBalance).toFixed(2);
+            } else {
+                guestActions.style.display = 'flex';
+                userActions.style.display = 'none';
             }
 
-            document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const user = document.getElementById('adminUser').value.trim();
-                const pass = document.getElementById('adminPass').value.trim();
-
-                if (user === 'admin' && pass === '123456') {
-                    localStorage.setItem('ag_admin_logged_in', 'true');
-                    showDashboard();
-                } else {
-                    document.getElementById('loginError').style.display = 'block';
-                }
-            });
-
-            document.getElementById('logoutBtn').addEventListener('click', () => {
-                localStorage.removeItem('ag_admin_logged_in');
-                location.reload();
-            });
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    localStorage.removeItem('user_token');
+                    localStorage.removeItem('user_info');
+                    localStorage.removeItem('user_balance');
+                    window.location.href = 'auth/login.html';
+                });
+            }
         });
     </script>
 </body>

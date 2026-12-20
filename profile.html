@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - AG Game Platform</title>
+    <style>
+        :root {
+            --bg-dark: #0b0e14;
+            --bg-card: #151a25;
+            --bg-row: #0f131c;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #263044;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 72px;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .logo span { color: var(--primary); }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--primary);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .balance-badge {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 18px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .profile-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #b45309);
+            color: #000;
+            font-size: 1.7rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .profile-meta h2 {
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            background-color: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* Info Rows */
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-row {
+            background-color: var(--bg-row);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .info-value {
+            font-weight: 700;
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-value.gold {
+            color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #000;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .toast {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+            font-size: 0.88rem;
+            display: none;
+        }
+
+        /* Mobile Bottom Nav */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 1000;
+        }
+
+        .mobile-nav-item {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .mobile-nav-item.active { color: var(--primary); }
+
+        @media (min-width: 769px) {
+            body { padding-bottom: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-bottom-nav { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="../index.html" class="logo">AG<span>Play</span></a>
+
+        <nav class="nav-links">
+            <a href="home.html" class="nav-item">Home</a>
+            <a href="wallet.html" class="nav-item">Wallet</a>
+            <a href="profile.html" class="nav-item active">Profile</a>
+        </nav>
+
+        <a href="wallet.html" class="balance-badge">
+            ৳ <span id="headerBalance">0.00</span>
+        </a>
+    </header>
+
+    <main class="main-container">
+        <h1 class="page-title">My Profile</h1>
+
+        <section class="profile-card">
+            <div class="profile-top">
+                <div class="avatar" id="avatarLetter">A</div>
+                <div class="profile-meta">
+                    <h2 id="profileUsername">Guest Player</h2>
+                    <span class="status-pill">Active Account</span>
+                </div>
+            </div>
+
+            <div class="info-list">
+                <div class="info-row">
+                    <span class="info-label">User ID</span>
+                    <span class="info-value">
+                        <span id="profileUserId">AG000000</span>
+                        <button type="button" class="btn btn-outline btn-sm" id="copyIdBtn">Copy</button>
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Phone Number</span>
+                    <span class="info-value" id="profilePhone">Not set</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Main Wallet Balance</span>
+                    <span class="info-value gold">৳ <span id="profileBalance">0.00</span></span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Joined Date</span>
+                    <span class="info-value" id="profileJoined">2026-01-01</span>
+                </div>
+            </div>
+
+            <div id="toastMsg" class="toast"></div>
+
+            <div class="actions-grid">
+                <a href="wallet.html" class="btn btn-primary">Deposit / Wallet</a>
+                <a href="home.html" class="btn btn-outline">Game Lobby</a>
+                <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
+            </div>
+        </section>
+    </main>
+
+    <nav class="mobile-bottom-nav">
+        <a href="home.html" class="mobile-nav-item">Home</a>
+        <a href="wallet.html" class="mobile-nav-item">Wallet</a>
+        <a href="profile.html" class="mobile-nav-item active">Profile</a>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('user_token');
+            const rawInfo = localStorage.getItem('user_info');
+            const balance = parseFloat(localStorage.getItem('user_balance') || '0.00').toFixed(2);
+
+            let info = {
+                user_id: 'AG100001',
+                username: 'Guest Player',
+                phone: 'Not provided',
+                joined_at: new Date().toLocaleDateString()
+            };
+
+            if (rawInfo) {
+                try {
+                    info = { ...info, ...JSON.parse(rawInfo) };
+                } catch (err) {
+                    console.error('Invalid user_info JSON');
+                }
+            }
+
+            if (!token) {
+                info.username = 'Guest (Not Logged In)';
+            }
+
+            document.getElementById('avatarLetter').textContent = (info.username || 'A').charAt(0).toUpperCase();
+            document.getElementById('profileUsername').textContent = info.username;
+            document.getElementById('profileUserId').textContent = info.user_id;
+            document.getElementById('profilePhone').textContent = info.phone || 'Not provided';
+            document.getElementById('profileJoined').textContent = info.joined_at || 'Today';
+            document.getElementById('profileBalance').textContent = balance;
+            document.getElementById('headerBalance').textContent = balance;
+
+            const toast = document.getElementById('toastMsg');
+            document.getElementById('copyIdBtn').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(info.user_id);
+                    toast.textContent = 'User ID copied to clipboard: ' + info.user_id;
+                    toast.style.display = 'block';
+                } catch {
+                    toast.textContent = 'User ID: ' + info.user_id;
+                    toast.style.display = 'block';
+                }
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('user_token');
+                localStorage.removeItem('user_info');
+                localStorage.removeItem('user_balance');
+                window.location.href = '../auth/login.html';
+            });
+        });
+    </script>
+</body>
+</html>
