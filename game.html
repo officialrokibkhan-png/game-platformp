@@ -194,16 +194,15 @@
     </header>
 
     <main class="game-stage" id="gameStage">
-        <!-- আসল API URL থাকলে এই iframe চালু হবে -->
+        <!-- আসল API থেকে পাওয়া গেম এই iframe-এ চলবে -->
         <iframe id="gameIframe" class="game-iframe" allowfullscreen></iframe>
 
-        <!-- ডেমো মোড (API না থাকা অবস্থায় টেস্ট করার জন্য) -->
+        <!-- ব্যাকএন্ড কানেকশন লোডিং বা এরর স্ক্রিন -->
         <div class="demo-screen" id="demoScreen">
-            <div class="demo-icon">🎮</div>
-            <h2 id="demoGameName">AG Game Preview</h2>
-            <p>
-                Game ID: <strong id="demoGameId">-</strong><br>
-                Live API launch URL is not connected yet. You can test the demo spin below to see wallet balance updates.
+            <div class="demo-icon" id="statusIcon">⏳</div>
+            <h2 id="demoGameName">Connecting to Game...</h2>
+            <p id="demoMessage">
+                Verifying session with server. Please wait...
             </p>
             <div class="demo-actions">
                 <button type="button" class="btn btn-primary" id="demoPlayBtn">Demo Bet (৳10)</button>
@@ -214,6 +213,8 @@
     </main>
 
     <script>
+        const BACKEND_URL = "https://game-platformp.onrender.com";
+
         function getBalance() {
             return parseFloat(localStorage.getItem('user_balance') || '0.00');
         }
@@ -224,24 +225,61 @@
             document.getElementById('headerBalance').textContent = formatted;
         }
 
+        function getUserId() {
+            let userId = localStorage.getItem('user_id');
+            if (!userId) {
+                userId = "user_" + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('user_id', userId);
+            }
+            return userId;
+        }
+
+        async function startSession(gameId, gameName) {
+            const userId = getUserId();
+            const demoScreen = document.getElementById('demoScreen');
+            const demoGameName = document.getElementById('demoGameName');
+            const demoMessage = document.getElementById('demoMessage');
+            const statusIcon = document.getElementById('statusIcon');
+            const iframe = document.getElementById('gameIframe');
+
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/game/session`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, gameCode: gameId, currency: 'BDT' })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.launchUrl) {
+                    demoScreen.style.display = 'none';
+                    iframe.src = data.launchUrl;
+                    iframe.style.display = 'block';
+                    return;
+                }
+
+                // API থেকে লিংক না পাওয়া গেলে এরর দেখাবে
+                statusIcon.textContent = '⚠️';
+                demoGameName.textContent = "Session Issue";
+                demoMessage.textContent = data.error || "Could not launch game session. You can still test demo mode below.";
+            } catch (err) {
+                statusIcon.textContent = '🌐';
+                demoGameName.textContent = "Server Offline";
+                demoMessage.textContent = "Could not reach game backend. You can test demo mode below.";
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
             const gameId = params.get('id') || 'demo_01';
             const gameName = params.get('name') || 'AG Slot Game';
-            const gameUrl = params.get('url'); // লাইভ API থেকে আসা launch URL
 
             document.getElementById('gameTitle').textContent = gameName;
             document.getElementById('demoGameName').textContent = gameName;
-            document.getElementById('demoGameId').textContent = gameId;
             setBalance(getBalance());
 
-            // যদি URL প্যারামিটারে আসল গেম লিংক থাকে তাহলে iframe লোড করবে
-            if (gameUrl) {
-                document.getElementById('demoScreen').style.display = 'none';
-                const iframe = document.getElementById('gameIframe');
-                iframe.src = gameUrl;
-                iframe.style.display = 'block';
-            }
+            // ব্যাকএন্ড থেকে সেশন কল করা
+            startSession(gameId, gameName);
 
             // ফুলস্ক্রিন বাটন
             document.getElementById('fullscreenBtn').addEventListener('click', () => {
