@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AG Game Platform</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-sidebar: #111827;
+            --bg-card: #1f2937;
+            --bg-input: #0f172a;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #374151;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Login Screen */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 2000;
+        }
+
+        .login-card {
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .login-card h2 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .form-control:focus { border-color: var(--primary); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            width: 100%;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+        }
+
+        .error-msg {
+            color: #fca5a5;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Dashboard Layout */
+        .admin-layout {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 230px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            padding: 0 10px 18px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .brand span { color: var(--primary); }
+
+        .side-link {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--primary);
+        }
+
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            padding: 22px 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .stat-value.gold { color: var(--primary); }
+        .stat-value.green { color: var(--success); }
+        .stat-value.blue { color: var(--info); }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+
+        .panel-card h3 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .q-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .q-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        @media (max-width: 768px) {
+            .admin-layout { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .brand { display: none; }
+            .side-link { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Admin Login Overlay -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <h2>AG Admin Panel</h2>
+            <p>Demo Login: <strong>admin</strong> / <strong>123456</strong></p>
+            <div class="error-msg" id="loginError">Invalid username or password!</div>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminUser">Username</label>
+                    <input type="text" id="adminUser" class="form-control" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPass">Password</label>
+                    <input type="password" id="adminPass" class="form-control" placeholder="123456" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Layout -->
+    <div class="admin-layout" id="adminLayout">
+        <aside class="sidebar">
+            <div class="brand">AG<span>Admin</span></div>
+            <a href="index.html" class="side-link active">Dashboard</a>
+            <a href="users.html" class="side-link">Users</a>
+            <a href="deposits.html" class="side-link">Deposits</a>
+            <a href="games.html" class="side-link">Games</a>
+            <a href="../user-panel/index.html" class="side-link">View User Site</a>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <strong>Dashboard Overview</strong>
+                <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
+            </header>
+
+            <main class="content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Registered Users</div>
+                        <div class="stat-value blue" id="statUsers">128</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Deposits</div>
+                        <div class="stat-value gold" id="statPending">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Approved Revenue</div>
+                        <div class="stat-value green" id="statRevenue">৳ 45,200</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Games</div>
+                        <div class="stat-value">12</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Quick Management</h3>
+                    <div class="quick-links">
+                        <a href="deposits.html" class="q-btn">Approve / Reject Deposits</a>
+                        <a href="users.html" class="q-btn">Manage Users & Balance</a>
+                        <a href="games.html" class="q-btn">Add / Edit Games</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function loadDashboardStats() {
+            // ইউজার প্যানেলের লোকালস্টোরেজ থেকে পেন্ডিং ডিপোজিট সংখ্যা দেখাবে
+            try {
+                const history = JSON.parse(localStorage.getItem('ag_deposit_history') || '[]');
+                const pendingCount = history.filter(item => item.status === 'Pending').length;
+                document.getElementById('statPending').textContent = pendingCount;
+            } catch {
+                document.getElementById('statPending').textContent = '0';
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('adminLayout').style.display = 'flex';
+            loadDashboardStats();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('ag_admin_logged_in') === 'true') {
+                showDashboard();
+            }
+
+            document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const user = document.getElementById('adminUser').value.trim();
+                const pass = document.getElementById('adminPass').value.trim();
+
+                if (user === 'admin' && pass === '123456') {
+                    localStorage.setItem('ag_admin_logged_in', 'true');
+                    showDashboard();
+                } else {
+                    document.getElementById('loginError').style.display = 'block';
+                }
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('ag_admin_logged_in');
+                location.reload();
+            });
+        });
+    </script>
+</body>
+</html>

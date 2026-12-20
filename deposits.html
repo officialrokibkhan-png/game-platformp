@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Deposits - AG Admin Panel</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-sidebar: #111827;
+            --bg-card: #1f2937;
+            --bg-input: #0f172a;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #374151;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            padding: 0 10px 18px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .brand span { color: var(--primary); }
+
+        .side-link {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--primary);
+        }
+
+        /* Main Area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .content {
+            padding: 22px 20px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 7px 14px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+        }
+
+        .badge-approved {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+        }
+
+        .btn {
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+
+        .btn-approve { background: var(--success); color: #000; }
+        .btn-reject { background: var(--danger); color: #fff; }
+        .btn-seed { background: var(--primary); color: #000; }
+
+        .toast {
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+            font-size: 0.88rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .brand { display: none; }
+            .side-link { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">AG<span>Admin</span></div>
+        <a href="index.html" class="side-link">Dashboard</a>
+        <a href="users.html" class="side-link">Users</a>
+        <a href="deposits.html" class="side-link active">Deposits</a>
+        <a href="games.html" class="side-link">Games</a>
+        <a href="../user-panel/pages/wallet.html" class="side-link">User Wallet</a>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <strong>Deposit Requests Management</strong>
+            <button type="button" class="btn btn-seed" id="seedDemoBtn">+ Add Demo Request</button>
+        </header>
+
+        <main class="content">
+            <div class="toast" id="toastBox"></div>
+
+            <div class="filter-tabs">
+                <button class="filter-btn active" data-filter="All">All</button>
+                <button class="filter-btn" data-filter="Pending">Pending</button>
+                <button class="filter-btn" data-filter="Approved">Approved</button>
+                <button class="filter-btn" data-filter="Rejected">Rejected</button>
+            </div>
+
+            <section class="card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Sender</th>
+                                <th>TrxID</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="depositsBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'ag_deposit_history';
+        let currentFilter = 'All';
+
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveHistory(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.textContent = msg;
+            box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, 2500);
+        }
+
+        function updateStatus(index, newStatus) {
+            const list = getHistory();
+            if (!list[index]) return;
+
+            const oldStatus = list[index].status;
+            const amount = parseFloat(list[index].amount || 0);
+            let balance = parseFloat(localStorage.getItem('user_balance') || '0.00');
+
+            // ডেমো সিঙ্ক্রোনাইজেশন: আগে Pending থেকে Approved হলে ব্যালেন্সে যোগ হবে,
+            // আর wallet.html-এ আগে থেকে যুক্ত হয়ে থাকলে Reject করলে কেটে নেওয়া হবে
+            if (oldStatus === 'Pending' && newStatus === 'Rejected') {
+                balance = Math.max(0, balance - amount);
+                localStorage.setItem('user_balance', balance.toFixed(2));
+            }
+
+            list[index].status = newStatus;
+            saveHistory(list);
+            renderTable();
+            showToast(`Deposit ${list[index].trxId} marked as ${newStatus}.`);
+        }
+
+        function renderTable() {
+            const list = getHistory();
+            const tbody = document.getElementById('depositsBody');
+
+            const rows = list
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => currentFilter === 'All' || item.status === currentFilter);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">No deposit records found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(({ item, idx }) => {
+                const badgeClass =
+                    item.status === 'Approved' ? 'badge-approved' :
+                    item.status === 'Rejected' ? 'badge-rejected' : 'badge-pending';
+
+                return `
+                    <tr>
+                        <td>${item.date || '-'}</td>
+                        <td>${item.method || '-'}</td>
+                        <td>${item.senderNumber || '-'}</td>
+                        <td>${item.trxId || '-'}</td>
+                        <td>৳ ${parseFloat(item.amount || 0).toFixed(2)}</td>
+                        <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                        <td>
+                            <button class="btn btn-approve" onclick="updateStatus(${idx}, 'Approved')">Approve</button>
+                            <button class="btn btn-reject" onclick="updateStatus(${idx}, 'Rejected')">Reject</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                renderTable();
+            });
+        });
+
+        document.getElementById('seedDemoBtn').addEventListener('click', () => {
+            const list = getHistory();
+            list.unshift({
+                date: new Date().toLocaleString(),
+                method: 'bKash',
+                senderNumber: '01712345678',
+                trxId: 'TX' + Math.floor(100000 + Math.random() * 900000),
+                amount: 500,
+                status: 'Pending'
+            });
+            saveHistory(list);
+            renderTable();
+            showToast('Added a demo Pending deposit request.');
+        });
+
+        document.addEventListener('DOMContentLoaded', renderTable);
+    </script>
+</body>
+</html>

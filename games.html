@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Games - AG Admin Panel</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-sidebar: #111827;
+            --bg-card: #1f2937;
+            --bg-input: #0f172a;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #374151;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            padding: 0 10px 18px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .brand span { color: var(--primary); }
+
+        .side-link {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--primary);
+        }
+
+        /* Main Area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .content { padding: 22px 20px; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-control:focus { border-color: var(--primary); }
+
+        .btn {
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: #000; width: 100%; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-toggle { background: var(--info); color: #fff; margin-right: 6px; }
+        .btn-delete { background: var(--danger); color: #fff; }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 50px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-active {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+
+        .badge-maintenance {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+        }
+
+        .toast {
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+            font-size: 0.88rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .brand { display: none; }
+            .side-link { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">AG<span>Admin</span></div>
+        <a href="index.html" class="side-link">Dashboard</a>
+        <a href="users.html" class="side-link">Users</a>
+        <a href="deposits.html" class="side-link">Deposits</a>
+        <a href="games.html" class="side-link active">Games</a>
+        <a href="../user-panel/pages/home.html" class="side-link">View Lobby</a>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <strong>Games Catalog Management</strong>
+            <span id="gameCount" style="color:#94a3b8;font-size:0.88rem;">0 Games</span>
+        </header>
+
+        <main class="content">
+            <div class="toast" id="toastBox"></div>
+
+            <section class="card">
+                <h2>Add New Game</h2>
+                <form id="addGameForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="gameId">Game ID</label>
+                        <input type="text" id="gameId" class="form-control" placeholder="e.g. slot_09" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gameName">Game Name</label>
+                        <input type="text" id="gameName" class="form-control" placeholder="e.g. Sugar Rush" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="provider">Provider</label>
+                        <input type="text" id="provider" class="form-control" placeholder="e.g. Pragmatic" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" class="form-control">
+                            <option value="slots">Slots</option>
+                            <option value="live">Live Casino</option>
+                            <option value="crash">Crash</option>
+                            <option value="fishing">Fishing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="icon">Icon</label>
+                        <input type="text" id="icon" class="form-control" value="🎰" maxlength="4">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">+ Add Game</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Configured Games</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Icon</th>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Provider</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gamesBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const GAMES_KEY = 'ag_admin_games';
+
+        const defaultGames = [
+            { id: 'slot_01', name: 'Gates of Olympus', provider: 'Pragmatic', category: 'slots', icon: '⚡', status: 'Active' },
+            { id: 'crash_01', name: 'Aviator', provider: 'Spribe', category: 'crash', icon: '✈️', status: 'Active' },
+            { id: 'live_01', name: 'Crazy Time', provider: 'Evolution', category: 'live', icon: '🎡', status: 'Active' },
+            { id: 'fish_01', name: 'Mega Fishing', provider: 'JILI', category: 'fishing', icon: '🦈', status: 'Maintenance' }
+        ];
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.textContent = msg;
+            box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, 2300);
+        }
+
+        function getGames() {
+            try {
+                const raw = localStorage.getItem(GAMES_KEY);
+                if (!raw) {
+                    localStorage.setItem(GAMES_KEY, JSON.stringify(defaultGames));
+                    return [...defaultGames];
+                }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...defaultGames];
+            } catch {
+                return [...defaultGames];
+            }
+        }
+
+        function saveGames(list) {
+            localStorage.setItem(GAMES_KEY, JSON.stringify(list));
+        }
+
+        function toggleGameStatus(index) {
+            const list = getGames();
+            if (!list[index]) return;
+            list[index].status = list[index].status === 'Active' ? 'Maintenance' : 'Active';
+            saveGames(list);
+            renderGames();
+            showToast(`${list[index].name} status changed to ${list[index].status}.`);
+        }
+
+        function deleteGame(index) {
+            const list = getGames();
+            const removed = list[index];
+            if (!removed) return;
+            list.splice(index, 1);
+            saveGames(list);
+            renderGames();
+            showToast(`Removed ${removed.name}.`);
+        }
+
+        function renderGames() {
+            const list = getGames();
+            const tbody = document.getElementById('gamesBody');
+            document.getElementById('gameCount').textContent = `${list.length} Games`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">No games added yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map((g, idx) => {
+                const badgeClass = g.status === 'Active' ? 'badge-active' : 'badge-maintenance';
+                return `
+                    <tr>
+                        <td style="font-size:1.3rem;">${g.icon || '🎮'}</td>
+                        <td>${g.id}</td>
+                        <td>${g.name}</td>
+                        <td>${g.provider}</td>
+                        <td>${g.category}</td>
+                        <td><span class="badge ${badgeClass}">${g.status}</span></td>
+                        <td>
+                            <button class="btn btn-toggle" onclick="toggleGameStatus(${idx})">Toggle</button>
+                            <button class="btn btn-delete" onclick="deleteGame(${idx})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('addGameForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('gameId').value.trim();
+            const name = document.getElementById('gameName').value.trim();
+            const provider = document.getElementById('provider').value.trim();
+            const category = document.getElementById('category').value;
+            const icon = document.getElementById('icon').value.trim() || '🎮';
+
+            const list = getGames();
+            list.unshift({ id, name, provider, category, icon, status: 'Active' });
+            saveGames(list);
+            renderGames();
+            e.target.reset();
+            document.getElementById('icon').value = '🎰';
+            showToast(`Added ${name} to catalog.`);
+        });
+
+        document.addEventListener('DOMContentLoaded', renderGames);
+    </script>
+</body>
+</html>

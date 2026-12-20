@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - AG Admin Panel</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-sidebar: #111827;
+            --bg-card: #1f2937;
+            --bg-input: #0f172a;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #374151;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            padding: 0 10px 18px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .brand span { color: var(--primary); }
+
+        .side-link {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--primary);
+        }
+
+        /* Main Area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            outline: none;
+            width: 240px;
+            max-width: 100%;
+        }
+
+        .search-input:focus { border-color: var(--primary); }
+
+        .content { padding: 22px 20px; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 50px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-active {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+
+        .badge-blocked {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-add { background: var(--success); color: #000; }
+        .btn-sub { background: var(--primary); color: #000; }
+        .btn-toggle { background: var(--info); color: #fff; }
+
+        .toast {
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+            font-size: 0.88rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .brand { display: none; }
+            .side-link { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">AG<span>Admin</span></div>
+        <a href="index.html" class="side-link">Dashboard</a>
+        <a href="users.html" class="side-link active">Users</a>
+        <a href="deposits.html" class="side-link">Deposits</a>
+        <a href="games.html" class="side-link">Games</a>
+        <a href="../user-panel/pages/profile.html" class="side-link">User Profile</a>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <strong>Users & Wallet Control</strong>
+            <input type="text" id="searchUser" class="search-input" placeholder="Search ID, username, phone...">
+        </header>
+
+        <main class="content">
+            <div class="toast" id="toastBox"></div>
+
+            <section class="card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Phone</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const USERS_KEY = 'ag_admin_users';
+        let query = '';
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.textContent = msg;
+            box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, 2400);
+        }
+
+        function getUsers() {
+            const localBalance = parseFloat(localStorage.getItem('user_balance') || '500.00');
+            let localInfo = null;
+
+            try {
+                const raw = localStorage.getItem('user_info');
+                if (raw) localInfo = JSON.parse(raw);
+            } catch {}
+
+            const currentSessionUser = {
+                user_id: localInfo?.user_id || 'AG_LOCAL',
+                username: localInfo?.username || 'CurrentBrowserUser',
+                phone: localInfo?.phone || '01700000000',
+                balance: localBalance,
+                status: 'Active',
+                isSessionUser: true
+            };
+
+            let saved = [];
+            try {
+                saved = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || [];
+            } catch {}
+
+            if (!Array.isArray(saved) || saved.length === 0) {
+                saved = [
+                    { user_id: 'AG100201', username: 'rahim_bd', phone: '01711000001', balance: 1250.00, status: 'Active' },
+                    { user_id: 'AG100202', username: 'karim_pro', phone: '01811000002', balance: 420.50, status: 'Active' },
+                    { user_id: 'AG100203', username: 'sumi_play', phone: '01911000003', balance: 0.00, status: 'Blocked' }
+                ];
+                localStorage.setItem(USERS_KEY, JSON.stringify(saved));
+            }
+
+            return [currentSessionUser, ...saved];
+        }
+
+        function saveDemoUsers(list) {
+            const onlyDemo = list.filter(u => !u.isSessionUser);
+            localStorage.setItem(USERS_KEY, JSON.stringify(onlyDemo));
+        }
+
+        function adjustBalance(index, delta) {
+            const list = getUsers();
+            const target = list[index];
+            if (!target) return;
+
+            const updated = Math.max(0, parseFloat(target.balance || 0) + delta);
+            target.balance = updated;
+
+            if (target.isSessionUser) {
+                localStorage.setItem('user_balance', updated.toFixed(2));
+            } else {
+                saveDemoUsers(list);
+            }
+
+            renderUsers();
+            showToast(`${target.username} balance updated to ৳${updated.toFixed(2)}`);
+        }
+
+        function toggleStatus(index) {
+            const list = getUsers();
+            const target = list[index];
+            if (!target) return;
+
+            target.status = target.status === 'Active' ? 'Blocked' : 'Active';
+            if (!target.isSessionUser) {
+                saveDemoUsers(list);
+            }
+
+            renderUsers();
+            showToast(`${target.username} is now ${target.status}.`);
+        }
+
+        function renderUsers() {
+            const list = getUsers();
+            const tbody = document.getElementById('usersBody');
+
+            const filtered = list
+                .map((u, idx) => ({ u, idx }))
+                .filter(({ u }) => {
+                    const q = query.toLowerCase();
+                    return !q ||
+                        String(u.user_id).toLowerCase().includes(q) ||
+                        String(u.username).toLowerCase().includes(q) ||
+                        String(u.phone).toLowerCase().includes(q);
+                });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">No users matched.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(({ u, idx }) => {
+                const badgeClass = u.status === 'Active' ? 'badge-active' : 'badge-blocked';
+                const tag = u.isSessionUser ? ' <small style="color:#f59e0b;">(Live)</small>' : '';
+
+                return `
+                    <tr>
+                        <td>${u.user_id}</td>
+                        <td>${u.username}${tag}</td>
+                        <td>${u.phone}</td>
+                        <td>৳ ${parseFloat(u.balance || 0).toFixed(2)}</td>
+                        <td><span class="badge ${badgeClass}">${u.status}</span></td>
+                        <td>
+                            <button class="btn btn-add" onclick="adjustBalance(${idx}, 100)">+৳100</button>
+                            <button class="btn btn-sub" onclick="adjustBalance(${idx}, -100)">-৳100</button>
+                            <button class="btn btn-toggle" onclick="toggleStatus(${idx})">Toggle</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('searchUser').addEventListener('input', (e) => {
+            query = e.target.value;
+            renderUsers();
+        });
+
+        document.addEventListener('DOMContentLoaded', renderUsers);
+    </script>
+</body>
+</html>
