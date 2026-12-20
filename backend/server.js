@@ -56,6 +56,7 @@ app.post("/api/provider/callback", async (req, res) => {
   }
 
   return res.json({
+    
     ok: true,
     balance: 0
   });
@@ -64,3 +65,10 @@ app.post("/api/provider/callback", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+const crypto = require('crypto');
+
+app.get('/api/launch-game', (req, res) => {
+    const { username, gameCode } = req.query;
+    const merchantCode = 'bc51d20d6bbb42ea92500f93e4044bdd';
+    const secretKey = 'a78cffa3dcca45998c7190b3ef2c5636';—
